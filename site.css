@@ -45,6 +45,11 @@
 
   --shadow-card: 0 10px 30px rgba(90, 63, 200, 0.10);
   --shadow-postit: 2px 6px 14px rgba(0, 0, 0, 0.28);
+  --shadow-paper: 0 1px 2px rgba(23, 21, 58, 0.12), 0 12px 28px rgba(23, 21, 58, 0.16);
+
+  /* Colagem: fita, caneta */
+  --tape: rgba(243, 226, 160, 0.86);
+  --pen-red: #C8323C;
 
   --font-display: "Outfit", "Outfit Fallback", system-ui, sans-serif;
   --font-text: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
@@ -1019,4 +1024,161 @@ section { padding-block: var(--s-9); }
   .stickybar { transition: none; }
   .panel--enter, .faq__body, .notebook__page--leave, .notebook__page--enter, .notebook__tab::after { animation: none !important; }
   .btn, .chip, .postit, .tab::before, .switch__pill, .menu, .burger span { transition: none; }
+}
+
+/* =========================================================
+   Colagem: fotos recortadas com fita e o caminho "travei -> fez sentido"
+   (vem por ultimo de proposito: troca o bloco de cor atras das fotos por fita)
+   ========================================================= */
+.hero__photo img, .panel__media img, .about__media img {
+  border: clamp(6px, 1.4vw, 10px) solid #fff;
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-paper);
+}
+.panel__media img { transform: rotate(-1deg); }
+.hero__photo::before, .panel__media::before, .about__media::before {
+  content: "";
+  position: absolute;
+  inset: auto;
+  top: -12px; left: 50%;
+  width: clamp(72px, 22%, 112px); height: 28px;
+  background: var(--tape);
+  border-radius: 0;
+  clip-path: polygon(3% 0, 97% 6%, 100% 30%, 96% 55%, 100% 82%, 96% 100%, 4% 94%, 0 70%, 4% 44%, 0 16%);
+  transform: translateX(-50%) rotate(-3deg);
+  z-index: 2;
+  pointer-events: none;
+}
+.panel__media::before { transform: translateX(-50%) rotate(2deg); }
+.about__media::before { transform: translateX(-50%) rotate(4deg); }
+
+.path { background: var(--surface); content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.path__title { margin-bottom: var(--s-6); }
+.path__track { position: relative; }
+.path__line { position: absolute; pointer-events: none; overflow: visible; z-index: 0; }
+.path__line--wide { inset: 0; width: 100%; height: 100%; }
+.path__line--tall { display: none; left: 0; top: 0; width: 40px; height: 100%; }
+.path__line path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1400ms var(--ease-in-out) 350ms;
+}
+.path__track.is-in .path__line path, .no-js .path__line path { stroke-dashoffset: 0; }
+
+.path__hand {
+  position: relative; z-index: 1;
+  display: block;
+  font-family: var(--font-chalk); font-weight: 700;
+  font-size: clamp(1.75rem, 3.4vw, 2.25rem); line-height: 1;
+  color: var(--purple);
+}
+.path__hand--from { margin: 0 0 var(--s-6); transform: rotate(-4deg); transform-origin: left center; width: max-content; }
+.path__hand--to { margin: var(--s-6) 0 0; color: var(--pen-red); text-align: right; }
+
+.path__steps {
+  position: relative; z-index: 1;
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-8);
+  align-items: start;
+  counter-reset: step;
+}
+.path__step {
+  position: relative;
+  counter-increment: step;
+  padding: var(--s-5);
+  font-size: var(--t-md); line-height: 1.5;
+  color: var(--text);
+}
+.path__step::before {
+  content: counter(step);
+  display: block;
+  margin-bottom: var(--s-3);
+  font-family: var(--font-chalk); font-weight: 700; font-size: var(--t-2xl); line-height: 1;
+  color: var(--purple);
+}
+.path__step strong { font-weight: 600; }
+
+.path__step--postit {
+  background: var(--postit-yellow); color: var(--postit-text);
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-postit);
+  transform: rotate(-2deg);
+}
+.path__step--postit::after {
+  content: "";
+  position: absolute; top: -12px; left: 50%;
+  width: 88px; height: 26px;
+  background: var(--tape);
+  clip-path: polygon(3% 0, 97% 6%, 100% 30%, 96% 55%, 100% 82%, 96% 100%, 4% 94%, 0 70%, 4% 44%, 0 16%);
+  transform: translateX(-50%) rotate(4deg);
+}
+
+/* Folha arrancada: a borda rasgada e um recorte; a sombra vem do filtro, que o recorte nao corta */
+.path__step--sheet { margin-top: var(--s-7); padding-top: var(--s-6); filter: drop-shadow(0 8px 14px rgba(23, 21, 58, 0.14)); transform: rotate(1.2deg); }
+.path__step--sheet::after {
+  content: "";
+  position: absolute; inset: 0; z-index: -1;
+  background: #fff;
+  clip-path: polygon(0 9px, 6% 3px, 12% 8px, 19% 1px, 26% 7px, 33% 2px, 40% 8px, 47% 0, 54% 6px, 61% 2px, 68% 8px, 75% 1px, 82% 7px, 89% 2px, 95% 7px, 100% 3px, 100% 100%, 0 100%);
+}
+.path__cutout { display: block; position: relative; width: min(200px, 78%); margin-bottom: var(--s-4); transform: rotate(-3deg); }
+.path__cutout img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 6px solid #fff; box-shadow: 0 3px 10px rgba(23, 21, 58, 0.2); }
+.path__cutout::after {
+  content: "";
+  position: absolute; top: -10px; right: -14px;
+  width: 64px; height: 22px;
+  background: var(--tape);
+  clip-path: polygon(3% 0, 97% 6%, 100% 30%, 96% 55%, 100% 82%, 96% 100%, 4% 94%, 0 70%, 4% 44%, 0 16%);
+  transform: rotate(38deg);
+}
+
+/* Prova corrigida a caneta: pauta, margem vermelha, visto e palavra circulada */
+.path__step--test {
+  padding-left: 48px;
+  line-height: 28px;
+  background:
+    linear-gradient(to right, transparent 32px, rgba(200, 50, 60, 0.45) 32px, rgba(200, 50, 60, 0.45) 34px, transparent 34px),
+    repeating-linear-gradient(to bottom, #fff 0 27px, var(--line) 27px 28px);
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-paper);
+  transform: rotate(-1deg);
+}
+.path__check { position: absolute; top: var(--s-4); right: var(--s-4); width: 44px; height: 37px; }
+.path__check path { fill: none; stroke: var(--pen-red); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.path__circle { position: relative; white-space: nowrap; }
+.path__circle::after {
+  content: "";
+  position: absolute; inset: -2px -8px;
+  border: 2px solid var(--pen-red);
+  border-radius: 50%;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.path__note { margin-top: var(--s-3); font-family: var(--font-chalk); font-weight: 700; font-size: var(--t-lg); line-height: 28px; color: var(--pen-red); }
+
+@media (max-width: 1023px) {
+  .path__track { max-width: 560px; margin-inline: auto; padding-left: 48px; }
+  .path__line--wide { display: none; }
+  .path__line--tall { display: block; }
+  .path__steps { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  .path__step--sheet { margin-top: 0; }
+  .path__hand--to { text-align: left; }
+}
+
+@media (max-width: 767px) {
+  .path__track { padding-left: 40px; }
+  .path__line--tall { width: 32px; }
+  .path__step { font-size: var(--t-base); }
+  .path__step--postit { transform: rotate(-1.5deg); }
+  .path__step--sheet { transform: rotate(1deg); }
+  .path__step--test { transform: rotate(-0.8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path__line path { stroke-dashoffset: 0; transition: none; }
 }
