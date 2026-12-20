@@ -1066,7 +1066,7 @@ section { padding-block: var(--s-9); }
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1400ms var(--ease-in-out) 350ms;
+  transition: stroke-dashoffset 1100ms var(--ease-in-out) 150ms;
 }
 .path__track.is-in .path__line path, .no-js .path__line path { stroke-dashoffset: 0; }
 
@@ -1179,6 +1179,23 @@ section { padding-block: var(--s-9); }
   .path__step--test { transform: rotate(-0.8deg); }
 }
 
+/* Onde o navegador permite, a linha anda com a rolagem e chega em "fez sentido" junto com a leitura */
+@keyframes path-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@supports (animation-timeline: view()) {
+  .path__line path { transition: none; animation: path-draw linear both; animation-timeline: view(); animation-range: entry 15% cover 55%; }
+}
+.no-js .path__line path { animation: none; }
+
+/* Fonte grande (200%): o topo nao passa da tela; botao quebra linha em vez de empurrar a coluna */
+h1 { overflow-wrap: break-word; }
+@media (max-width: 1023px) {
+  .hero__grid, .panel, .about__grid, .faq__grid, .contact__grid { grid-template-columns: minmax(0, 1fr); }
+  .hero__copy { min-width: 0; }
+}
+@media (max-width: 767px) {
+  .btn { white-space: normal; text-align: center; line-height: 1.25; padding-block: var(--s-2); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .path__line path { stroke-dashoffset: 0; transition: none; }
+  .path__line path { stroke-dashoffset: 0; transition: none; animation: none; }
 }
