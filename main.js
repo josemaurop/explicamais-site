@@ -49,49 +49,13 @@
     revealEls.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  /* Contadores */
-  var counters = document.querySelectorAll("[data-count]");
-  var runCounter = function (el) {
-    var target = parseFloat(el.getAttribute("data-count"));
-    var decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
-    var sep = el.getAttribute("data-sep") || ".";
-    var start = null;
-    var duration = 900;
-    var format = function (v) { return v.toFixed(decimals).replace(".", sep); };
-    if (reduceMotion) { el.textContent = format(target); return; }
-    var step = function (ts) {
-      if (start === null) start = ts;
-      var p = Math.min(1, (ts - start) / duration);
-      var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = format(target * eased);
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  if ("IntersectionObserver" in window) {
-    var cio = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { runCounter(entry.target); cio.unobserve(entry.target); }
-      });
-    }, { threshold: 0.6 });
-    counters.forEach(function (el) { cio.observe(el); });
-  } else {
-    counters.forEach(runCounter);
-  }
-
   /* Abas de situação */
   var switchEl = document.querySelector(".switch");
   if (switchEl) {
     var tabs = Array.prototype.slice.call(switchEl.querySelectorAll('[role="tab"]'));
-    var pill = switchEl.querySelector(".switch__pill");
     var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
 
-    var placePill = function (tab) {
-      if (!pill) return;
-      switchEl.style.setProperty("--pill-x", tab.offsetLeft + "px");
-      switchEl.style.setProperty("--pill-w", tab.offsetWidth + "px");
-    };
-    var select = function (tab, focus) {
+    var select = function (tab, byKeyboard) {
       tabs.forEach(function (t, i) {
         var on = t === tab;
         t.setAttribute("aria-selected", String(on));
@@ -100,8 +64,8 @@
         if (!panel) return;
         if (on) {
           panel.hidden = false;
-          if (!reduceMotion) {
-            panel.classList.remove("panel--enter");
+          panel.classList.remove("panel--enter");
+          if (!reduceMotion && !byKeyboard) {
             void panel.offsetWidth;
             panel.classList.add("panel--enter");
           }
@@ -109,8 +73,7 @@
           panel.hidden = true;
         }
       });
-      placePill(tab);
-      if (focus) tab.focus();
+      if (byKeyboard) tab.focus();
     };
     tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function () { select(tab, false); });
@@ -122,13 +85,6 @@
         if (e.key === "End") next = tabs[tabs.length - 1];
         if (next) { e.preventDefault(); select(next, true); }
       });
-    });
-    var current = tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0] || tabs[0];
-    requestAnimationFrame(function () { placePill(current); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { placePill(current); });
-    window.addEventListener("resize", function () {
-      var sel = tabs.filter(function (t) { return t.getAttribute("aria-selected") === "true"; })[0];
-      if (sel) placePill(sel);
     });
   }
 
@@ -162,27 +118,6 @@
   var termCta = document.getElementById("term-cta");
   var termPick = document.querySelector(".terms__pick");
   var waBase = "https://wa.me/5567991237220?text=";
-  var narrow = window.matchMedia("(max-width: 1023px)").matches;
-
-  /* No celular as fileiras viram esteira: duplica os chips para o loop fechar */
-  if (termsRows && narrow && !reduceMotion) {
-    termsRows.querySelectorAll("[data-marquee]").forEach(function (row) {
-      var clones = Array.prototype.map.call(row.children, function (chip) {
-        var c = chip.cloneNode(true);
-        c.setAttribute("tabindex", "-1");
-        c.setAttribute("aria-hidden", "true");
-        return c;
-      });
-      clones.forEach(function (c) { row.appendChild(c); });
-    });
-    var pause = function () { termsRows.classList.add("is-paused"); };
-    var resume = function () { termsRows.classList.remove("is-paused"); };
-    termsRows.addEventListener("pointerdown", pause);
-    termsRows.addEventListener("pointerup", resume);
-    termsRows.addEventListener("pointercancel", resume);
-    termsRows.addEventListener("pointerleave", resume);
-  }
-
   var resetPick = function () {
     if (termPick) termPick.textContent = "Escolha um tema acima ou escreva o seu no WhatsApp.";
     if (termCta) { termCta.href = waBase + encodeURIComponent("Oi, quero ajuda com uma matéria"); termCta.textContent = "Quero ajuda com isso"; }
@@ -243,7 +178,6 @@
         ghost.setAttribute("aria-hidden", "true");
         ghost.classList.add("notebook__page--leave");
         ghost.classList.remove("is-active");
-        ghost.querySelectorAll("[data-count]").forEach(function (el) { el.removeAttribute("data-count"); });
         nbPagesWrap.appendChild(ghost);
         ghost.addEventListener("animationend", function () { ghost.remove(); });
       }
@@ -254,8 +188,8 @@
         nbPages[k].hidden = !on;
         nbPages[k].classList.toggle("is-active", on);
       });
+      next.classList.remove("notebook__page--enter");
       if (animate && !reduceMotion) {
-        next.classList.remove("notebook__page--enter");
         void next.offsetWidth;
         next.classList.add("notebook__page--enter");
       }
@@ -278,7 +212,7 @@
         var n = null;
         if (e.key === "ArrowRight" || e.key === "ArrowDown") n = (i + 1) % nbTabs.length;
         if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = (i - 1 + nbTabs.length) % nbTabs.length;
-        if (n !== null) { e.preventDefault(); nbUserTook = true; nbStop(); nbShow(n, true); nbTabs[n].focus(); }
+        if (n !== null) { e.preventDefault(); nbUserTook = true; nbStop(); nbShow(n, false); nbTabs[n].focus(); }
       });
     });
     notebook.addEventListener("mouseenter", nbStop);
