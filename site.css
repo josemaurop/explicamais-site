@@ -94,12 +94,16 @@
   --container: 1280px;
   --gutter: var(--s-5);
   --nav-h: 72px;
+  /* Pauta do papel: linha e texto na mesma medida, crescem juntos com a letra */
+  --rule: 2.5rem;
+  --rule-sm: 2rem;
 }
 
 @media (max-width: 767px) {
   :root {
     --gutter: var(--s-4);
     --nav-h: 64px;
+    --rule: var(--rule-sm);
     --t-base: 1rem;
   }
 }
@@ -156,8 +160,8 @@ a { color: var(--purple); text-underline-offset: 3px; }
 
 /* Régua única de seção: mesmo respiro, mesmo cabeçalho */
 section { padding-block: var(--s-9); }
-/* Abaixo da dobra, o navegador so calcula layout e pintura quando a secao se aproxima da tela */
-.help, .terms, .about, .board, .faq, .contact, .footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+/* Papel e sinal girados nao empurram a pagina para o lado com letra grande */
+.board, .faq { overflow-x: clip; }
 .lead {
   font-size: var(--t-md);
   color: var(--text-muted);
@@ -428,7 +432,7 @@ h1 { font-size: min(8vw, var(--t-hero)); line-height: 0.96; letter-spacing: -0.0
   background-color: var(--paper);
   background-image:
     linear-gradient(to right, transparent 72px, var(--margin-pink) 72px 74px, transparent 74px),
-    repeating-linear-gradient(to bottom, transparent 0 39px, var(--line) 39px 40px);
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), var(--line) calc(var(--rule) - 1px) var(--rule));
 }
 .notebook__pages {
   display: grid;
@@ -444,8 +448,8 @@ h1 { font-size: min(8vw, var(--t-hero)); line-height: 0.96; letter-spacing: -0.0
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   grid-template-rows: 1fr auto auto 1fr;
   column-gap: var(--s-7);
-  padding: 40px var(--s-8) 40px 120px;
-  min-height: 320px;
+  padding: var(--rule) var(--s-8) var(--rule) 120px;
+  min-height: calc(8 * var(--rule));
   backface-visibility: hidden;
   transform-origin: left center;
 }
@@ -484,8 +488,8 @@ h1 { font-size: min(8vw, var(--t-hero)); line-height: 0.96; letter-spacing: -0.0
   font-variant-numeric: tabular-nums;
   margin: 0;
 }
-.notebook__kicker { grid-area: 2 / 2; font-family: var(--font-chalk); font-weight: 700; font-size: var(--t-2xl); line-height: 40px; color: var(--pen-red); margin: 0; }
-.notebook__text { grid-area: 3 / 2; font-size: var(--t-md); line-height: 40px; color: var(--text); margin: 0; }
+.notebook__kicker { grid-area: 2 / 2; font-family: var(--font-chalk); font-weight: 700; font-size: var(--t-2xl); line-height: var(--rule); color: var(--pen-red); margin: 0; }
+.notebook__text { grid-area: 3 / 2; font-size: var(--t-md); line-height: var(--rule); color: var(--text); margin: 0; }
 .notebook__text strong { font-weight: 600; }
 .stars { display: inline-flex; gap: 2px; font-size: clamp(1.5rem, 2.6vw, 2.25rem); color: var(--star); }
 .stars .ic { width: 1em; height: 1em; margin: 0; vertical-align: 0; }
@@ -695,7 +699,7 @@ h1 { font-size: min(8vw, var(--t-hero)); line-height: 0.96; letter-spacing: -0.0
 .about__copy > h2 { grid-column: 2; }
 .about__copy > p { grid-column: 2; margin: var(--s-4) 0 0; color: var(--text-muted); font-size: var(--t-md); max-width: 58ch; }
 .about__copy > .about__pull {
-  align-self: end;
+  align-self: start;
   margin-top: var(--s-7);
   font-family: var(--font-display);
   font-weight: 600;
@@ -758,7 +762,6 @@ h1 { font-size: min(8vw, var(--t-hero)); line-height: 0.96; letter-spacing: -0.0
 /* =========================================================
    Como começar: tres papeis em degraus na mesma linha de caneta
    ========================================================= */
-.path { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .path__track { position: relative; margin-top: var(--s-6); }
 .path__line { position: absolute; pointer-events: none; overflow: visible; z-index: 0; }
 .path__line--wide { inset: 0; width: 100%; height: 100%; }
@@ -826,27 +829,29 @@ h1 { font-size: min(8vw, var(--t-hero)); line-height: 0.96; letter-spacing: -0.0
 /* Prova corrigida a caneta: pauta, margem vermelha, visto e palavra circulada */
 .path__step--test {
   margin-top: var(--s-6);
+  padding-top: 2rem;
   padding-left: 64px;
   background:
     linear-gradient(to right, transparent 44px, var(--margin-pink) 44px 46px, transparent 46px),
-    repeating-linear-gradient(to bottom, var(--paper) 0 31px, var(--line) 31px 32px);
+    repeating-linear-gradient(to bottom, var(--paper) 0 calc(var(--rule-sm) - 1px), var(--line) calc(var(--rule-sm) - 1px) var(--rule-sm));
   border-radius: var(--r-paper);
   box-shadow: var(--shadow-paper);
-  line-height: 32px;
+  line-height: var(--rule-sm);
   transform: rotate(-1deg);
 }
+.path__step--test::before { margin-bottom: 0.25rem; }
 .path__check { position: absolute; top: var(--s-5); right: var(--s-5); width: 72px; height: 60px; }
 .path__check path { fill: none; stroke: var(--pen-red); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.path__circle { position: relative; white-space: nowrap; }
+.path__circle { position: relative; margin-right: 0.3em; white-space: nowrap; }
 .path__circle::after {
   content: "";
-  position: absolute; inset: -2px -8px;
+  position: absolute; inset: -2px -0.3em -2px -0.35em;
   border: 2px solid var(--pen-red);
   border-radius: 50%;
   transform: rotate(-4deg);
   pointer-events: none;
 }
-.path__note { margin-top: var(--s-6); font-family: var(--font-chalk); font-weight: 700; font-size: var(--t-xl); line-height: 32px; color: var(--pen-red); }
+.path__note { margin-top: var(--rule-sm); font-family: var(--font-chalk); font-weight: 700; font-size: var(--t-xl); line-height: var(--rule-sm); color: var(--pen-red); }
 
 /* =========================================================
    FAQ
@@ -1009,10 +1014,9 @@ h1 { font-size: min(8vw, var(--t-hero)); line-height: 0.96; letter-spacing: -0.0
 
   .notebook__tabs { padding-left: var(--s-2); }
   .notebook__tab { padding-inline: var(--s-5); }
-  .notebook__pages, .notebook__page--leave { background-image: linear-gradient(to right, transparent 32px, var(--margin-pink) 32px 34px, transparent 34px), repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px); }
-  .notebook__page { display: flex; flex-direction: column; padding: var(--s-6) var(--s-4) var(--s-6) 52px; min-height: 0; }
+  .notebook__pages, .notebook__page--leave { background-image: linear-gradient(to right, transparent 32px, var(--margin-pink) 32px 34px, transparent 34px), repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), var(--line) calc(var(--rule) - 1px) var(--rule)); }
+  .notebook__page { display: flex; flex-direction: column; padding: var(--rule) var(--s-4) var(--rule) 52px; min-height: 0; }
   .notebook__page--leave { display: flex !important; }
-  .notebook__kicker, .notebook__text { line-height: 32px; }
   .notebook__big { order: -1; align-self: flex-start; font-size: min(5.5rem, 21vw); margin-bottom: var(--s-5); }
 
   .switch { margin-top: var(--s-5); }
@@ -1038,7 +1042,8 @@ h1 { font-size: min(8vw, var(--t-hero)); line-height: 0.96; letter-spacing: -0.0
   .path__track { padding-left: 40px; }
   .path__line--tall { width: 32px; }
   .path__step { font-size: var(--t-md); padding: var(--s-5); }
-  .path__step--test { padding-left: 56px; }
+  .path__step--test { padding-top: 1.5rem; padding-left: 56px; }
+  .path__step--test::before { margin-bottom: 0.75rem; }
 
   .faq__list summary { font-size: var(--t-lg); }
   .contact__actions .btn { width: 100%; }
